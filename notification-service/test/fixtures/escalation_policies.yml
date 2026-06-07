@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  service: MyString
+  level: 1
+  notify_after_minutes: 1
+  contact_name: MyString
+  contact_email: MyString
+  contact_method: MyString
+
+two:
+  service: MyString
+  level: 1
+  notify_after_minutes: 1
+  contact_name: MyString
+  contact_email: MyString
+  contact_method: MyString

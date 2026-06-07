@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <!--
+    Chrome extensions have a strict Content Security Policy (CSP).
+    Inline scripts and styles are blocked by default in Manifest V3.
+    That's why we load CSS and JS from separate files.
+  -->
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <h1>IMS</h1>
+    <span id="connection-status" class="status-dot"></span>
+  </div>
+
+  <!-- Tab navigation -->
+  <div class="tabs">
+    <button class="tab active" data-tab="incidents">Active Incidents</button>
+    <button class="tab" data-tab="declare">Declare</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </div>
+
+  <!-- Tab: Active Incidents -->
+  <div id="tab-incidents" class="tab-content active">
+    <div id="incidents-list" class="incidents-list">
+      <div class="loading">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Tab: Declare Incident -->
+  <div id="tab-declare" class="tab-content">
+    <form id="declare-form">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" placeholder="Brief description of the incident" required>
+      </div>
+      <div class="form-group">
+        <label for="severity">Severity</label>
+        <select id="severity">
+          <option value="1">SEV1 — Critical</option>
+          <option value="2" selected>SEV2 — Major</option>
+          <option value="3">SEV3 — Minor</option>
+          <option value="4">SEV4 — Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="service">Service</label>
+        <input type="text" id="service" placeholder="e.g., payment-api" required>
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" rows="3" placeholder="What's happening?"></textarea>
+      </div>
+      <button type="submit" class="btn btn-danger" id="submit-btn">Declare Incident</button>
+      <div id="declare-result" class="result-message"></div>
+    </form>
+  </div>
+
+  <!-- Tab: Settings -->
+  <div id="tab-settings" class="tab-content">
+    <div class="form-group">
+      <label for="api-url">API Base URL</label>
+      <input type="text" id="api-url" placeholder="http://localhost:8000/api/v1">
+      <small>The Django API endpoint</small>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" id="notifications-enabled">
+        Enable desktop notifications for new SEV1 incidents
+      </label>
+    </div>
+    <div class="form-group">
+      <label for="poll-interval">Poll interval (seconds)</label>
+      <input type="number" id="poll-interval" min="10" max="300" value="30">
+      <small>How often to check for new incidents</small>
+    </div>
+    <button class="btn" id="save-settings">Save Settings</button>
+    <div id="settings-result" class="result-message"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

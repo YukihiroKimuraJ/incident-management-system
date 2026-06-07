@@ -1,0 +1,20 @@
+# Hono.js webhook gateway
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY webhook-gateway/package*.json ./
+RUN npm ci --production
+
+COPY webhook-gateway/src/ src/
+COPY webhook-gateway/tsconfig.json ./
+
+# Install tsx for running TypeScript directly
+RUN npm install tsx
+
+RUN adduser --system --uid 1001 appuser
+USER appuser
+
+EXPOSE 3001
+
+CMD ["npx", "tsx", "src/index.ts"]

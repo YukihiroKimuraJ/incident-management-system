@@ -1,0 +1,9 @@
+region: ap-northeast-1
+cluster: ims-dev-cluster
+service: ims-dev-webhook-gateway
+service_definition: ecs-service-def.json
+task_definition: ecs-task-def.json
+plugins:
+  - name: tfstate
+    config:
+      url: s3://ims-dev-tfstate/shared/terraform.tfstate

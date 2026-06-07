@@ -1,0 +1,46 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Node
+node_modules/
+.next/
+dist/
+
+# Databases — never commit these
+*.sqlite3
+db.sqlite3
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Django
+config/settings_local.py
+
+# Rails master key — this unlocks all encrypted credentials
+notification-service/config/master.key
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+!*.tfvars.example
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Docker
+.docker/
+
+# Logs
+*.log
+log/

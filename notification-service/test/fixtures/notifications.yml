@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  incident_id: 1
+  incident_title: MyString
+  severity: 1
+  service: MyString
+  recipient_name: MyString
+  recipient_email: MyString
+  channel: MyString
+  status: MyString
+  escalation_level: 1
+  sent_at: 2026-06-07 21:22:49
+  error_message: MyText
+
+two:
+  incident_id: 1
+  incident_title: MyString
+  severity: 1
+  service: MyString
+  recipient_name: MyString
+  recipient_email: MyString
+  channel: MyString
+  status: MyString
+  escalation_level: 1
+  sent_at: 2026-06-07 21:22:49
+  error_message: MyText

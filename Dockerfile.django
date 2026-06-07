@@ -1,0 +1,41 @@
+# Multi-stage build for Django API
+#
+# Stage 1 (builder): install dependencies
+# Stage 2 (runtime): copy only what's needed → smaller image
+#
+# Why multi-stage? Build tools (compilers, pip cache) add ~200MB
+# that the running app doesn't need. This pattern keeps the
+# final image lean.
+
+# --- Stage 1: Builder ---
+FROM python:3.12-slim AS builder
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# --- Stage 2: Runtime ---
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Copy installed packages from builder
+COPY --from=builder /install /usr/local
+
+# Copy application code
+COPY config/ config/
+COPY incidents/ incidents/
+COPY manage.py gunicorn.conf.py ./
+
+# Collect static files (Django admin CSS/JS)
+RUN python manage.py collectstatic --noinput 2>/dev/null || true
+
+# Run as non-root user (security best practice)
+RUN useradd -m appuser
+USER appuser
+
+EXPOSE 8000
+
+# Default command — can be overridden in task definition
+CMD ["gunicorn", "config.wsgi:application", "--config", "gunicorn.conf.py"]

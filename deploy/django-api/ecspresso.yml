@@ -1,0 +1,28 @@
+# ecspresso configuration for Django API service
+#
+# ecspresso.yml tells ecspresso:
+#   - Which ECS cluster to deploy to
+#   - Where to find the task/service definition files
+#   - How to read Terraform state for dynamic values
+#
+# Key commands:
+#   ecspresso deploy   → update the running service
+#   ecspresso run      → run a one-off task (like db migrations)
+#   ecspresso diff     → preview changes before deploying
+#   ecspresso rollback → roll back to the previous task definition
+
+region: ap-northeast-1
+cluster: ims-dev-cluster
+service: ims-dev-django-api
+
+# Service and task definition file paths
+service_definition: ecs-service-def.json
+task_definition: ecs-task-def.json
+
+# Read values from Terraform state
+# This avoids hardcoding ARNs — change infra in Terraform,
+# ecspresso picks up the new values automatically.
+plugins:
+  - name: tfstate
+    config:
+      url: s3://ims-dev-tfstate/shared/terraform.tfstate

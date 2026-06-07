@@ -1,0 +1,41 @@
+{
+  "family": "ims-dev-frontend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "{{ tfstate `output.execution_role_arn` }}",
+  "taskRoleArn": "{{ tfstate `output.task_role_arn` }}",
+  "containerDefinitions": [
+    {
+      "name": "frontend",
+      "image": "{{ tfstate `output.ecr_repository_urls` | json_query `.\"frontend\"` }}:latest",
+      "portMappings": [
+        { "containerPort": 3000, "protocol": "tcp" }
+      ],
+      "environment": [
+        {
+          "name": "NEXT_PUBLIC_API_URL",
+          "_comment": "Points to the ALB, which routes /api/* to Django",
+          "value": "/api/v1"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "{{ tfstate `output.log_group_name` }}",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "frontend"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -f http://localhost:3000/ || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 30
+      },
+      "essential": true
+    }
+  ]
+}

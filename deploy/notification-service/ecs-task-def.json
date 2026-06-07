@@ -1,0 +1,51 @@
+{
+  "family": "ims-dev-notification-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "{{ tfstate `output.execution_role_arn` }}",
+  "taskRoleArn": "{{ tfstate `output.task_role_arn` }}",
+  "containerDefinitions": [
+    {
+      "name": "notification-service",
+      "image": "{{ tfstate `output.ecr_repository_urls` | json_query `.\"notification-service\"` }}:latest",
+      "portMappings": [
+        { "containerPort": 3002, "protocol": "tcp" }
+      ],
+      "command": [
+        "bin/rails", "server", "-b", "0.0.0.0", "-p", "3002"
+      ],
+      "environment": [
+        {
+          "name": "RAILS_ENV",
+          "value": "production"
+        },
+        {
+          "name": "RAILS_LOG_TO_STDOUT",
+          "value": "true"
+        },
+        {
+          "name": "PORT",
+          "value": "3002"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "{{ tfstate `output.log_group_name` }}",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "notification-service"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -f http://localhost:3002/up || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 30
+      },
+      "essential": true
+    }
+  ]
+}

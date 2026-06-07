@@ -1,0 +1,45 @@
+{
+  "family": "ims-dev-webhook-gateway",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "{{ tfstate `output.execution_role_arn` }}",
+  "taskRoleArn": "{{ tfstate `output.task_role_arn` }}",
+  "containerDefinitions": [
+    {
+      "name": "webhook-gateway",
+      "image": "{{ tfstate `output.ecr_repository_urls` | json_query `.\"webhook-gateway\"` }}:latest",
+      "portMappings": [
+        { "containerPort": 3001, "protocol": "tcp" }
+      ],
+      "environment": [
+        {
+          "name": "PORT",
+          "value": "3001"
+        },
+        {
+          "name": "DJANGO_API_URL",
+          "_comment": "Internal service discovery via ALB",
+          "value": "http://ims-dev-alb.internal/api/v1"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "{{ tfstate `output.log_group_name` }}",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "webhook-gateway"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -f http://localhost:3001/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 10
+      },
+      "essential": true
+    }
+  ]
+}

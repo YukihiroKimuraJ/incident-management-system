@@ -1,0 +1,46 @@
+{
+  "_comment": [
+    "ECS Service Definition for Django API.",
+    "",
+    "A service definition controls HOW the task runs:",
+    "  - How many replicas (desiredCount)",
+    "  - Which subnets and security groups",
+    "  - Load balancer attachment",
+    "  - Deployment strategy (rolling update settings)"
+  ],
+  "serviceName": "ims-dev-django-api",
+  "desiredCount": 2,
+  "launchType": "FARGATE",
+
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": [
+        "{{ tfstate `output.private_subnet_ids[0]` }}",
+        "{{ tfstate `output.private_subnet_ids[1]` }}"
+      ],
+      "securityGroups": [
+        "{{ tfstate `output.ecs_tasks_sg_id` }}"
+      ],
+      "assignPublicIp": "DISABLED"
+    }
+  },
+
+  "loadBalancers": [
+    {
+      "targetGroupArn": "{{ tfstate `output.target_group_arns` | json_query `.\"django-api\"` }}",
+      "containerName": "django-api",
+      "containerPort": 8000
+    }
+  ],
+
+  "deploymentConfiguration": {
+    "maximumPercent": 200,
+    "minimumHealthyPercent": 100,
+    "deploymentCircuitBreaker": {
+      "enable": true,
+      "rollback": true
+    }
+  },
+
+  "enableExecuteCommand": true
+}

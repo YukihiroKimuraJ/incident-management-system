@@ -1,0 +1,27 @@
+{
+  "serviceName": "ims-dev-frontend",
+  "desiredCount": 2,
+  "launchType": "FARGATE",
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": [
+        "{{ tfstate `output.private_subnet_ids[0]` }}",
+        "{{ tfstate `output.private_subnet_ids[1]` }}"
+      ],
+      "securityGroups": ["{{ tfstate `output.ecs_tasks_sg_id` }}"],
+      "assignPublicIp": "DISABLED"
+    }
+  },
+  "loadBalancers": [
+    {
+      "targetGroupArn": "{{ tfstate `output.target_group_arns` | json_query `.\"frontend\"` }}",
+      "containerName": "frontend",
+      "containerPort": 3000
+    }
+  ],
+  "deploymentConfiguration": {
+    "maximumPercent": 200,
+    "minimumHealthyPercent": 100,
+    "deploymentCircuitBreaker": { "enable": true, "rollback": true }
+  }
+}
